@@ -173,6 +173,27 @@ export function Home2Header() {
     }
   };
 
+  const handleSearchItemClick = (item: any) => {
+    try {
+      const history = JSON.parse(localStorage.getItem('clickin_recent_searches') || '[]');
+      const filtered = history.filter((i: any) => i.id !== item.id);
+      filtered.unshift({
+        id: item.id,
+        name: item.name,
+        shopId: item.shopId,
+        shopName: item.shopName,
+        price: item.price,
+        image: item.image,
+        category: item.category,
+        timestamp: Date.now()
+      });
+      localStorage.setItem('clickin_recent_searches', JSON.stringify(filtered.slice(0, 10)));
+      window.dispatchEvent(new Event('recentSearchesUpdated'));
+    } catch (e) {
+      console.error(e);
+    }
+  };
+
   return (
     <header className="sticky top-0 z-50 bg-white/80 backdrop-blur-xl border-b border-gray-100 shadow-[0_2px_15px_-3px_rgba(0,0,0,0.07),0_4px_6px_-2px_rgba(0,0,0,0.05)]">
       <div className="container mx-auto max-w-7xl flex flex-col gap-2 pt-3 pb-4">
@@ -456,6 +477,7 @@ export function Home2Header() {
                       <Link 
                         key={`${item.shopId}-${item.id}`} 
                         href={`/shop/${item.shopId}`}
+                        onClick={() => handleSearchItemClick(item)}
                         className="flex items-center justify-between p-3 rounded-2xl hover:bg-emerald-50/50 group transition-all active:scale-[0.98] border border-transparent hover:border-emerald-100"
                       >
                         <div className="flex items-center gap-4">

@@ -11,6 +11,8 @@ export interface VendorShop {
     logo: string;
     address: string;
     location: string;
+    latitude?: number;
+    longitude?: number;
     phone: string;
     contactPhone: string;
     contactEmail: string;

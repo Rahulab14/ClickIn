@@ -3,7 +3,7 @@
 import Link from "next/link"
 import { usePathname, useRouter } from "next/navigation"
 import { cn } from "@/lib/utils"
-import { LayoutDashboard, ShoppingBag, ScanLine, UtensilsCrossed, BarChart3, Settings, LogOut, Menu, ChevronRight, Store, Users, CreditCard, Bell } from "lucide-react"
+import { LayoutDashboard, ShoppingBag, ScanLine, UtensilsCrossed, BarChart3, Settings, LogOut, Menu, ChevronRight, Store, Users, CreditCard, Bell, MapPin } from "lucide-react"
 import { useState, useEffect } from "react"
 import { Logo } from "@/components/ui/Logo"
 import { useAuth } from "@/context/auth/AuthContext"
@@ -138,6 +138,7 @@ function VendorLayoutInner({ children }: { children: React.ReactNode }) {
         { name: "Staff", href: "/vendor/staff", icon: Users, roles: ["OWNER", "MANAGER"] },
         { name: "Analytics", href: "/vendor/reports", icon: BarChart3, roles: ["OWNER"] },
         { name: "Payments", href: "/vendor/payments", icon: CreditCard, roles: ["OWNER"] },
+        { name: "Map Setup", href: "/vendor/mapsetup", icon: MapPin, roles: ["OWNER", "MANAGER"] },
         { name: "Settings", href: "/vendor/settings", icon: Settings, roles: ["OWNER", "MANAGER"] },
     ]
 

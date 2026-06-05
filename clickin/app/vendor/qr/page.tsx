@@ -22,8 +22,15 @@ export default function VendorQRGeneratorPage() {
     const printRef = useRef<HTMLDivElement>(null)
 
     useEffect(() => {
-        const storedRole = localStorage.getItem("vendorRole")
-        setRole(storedRole || (userRole === "vendor_owner" ? "OWNER" : "STAFF"))
+        try {
+            if (typeof window !== "undefined") {
+                const storedRole = window.localStorage.getItem("vendorRole")
+                setRole(storedRole || (userRole === "vendor_owner" ? "OWNER" : "STAFF"))
+            }
+        } catch (err) {
+            console.warn("localStorage access denied in VendorQR load", err)
+            setRole(userRole === "vendor_owner" ? "OWNER" : "STAFF")
+        }
 
         async function fetchVendorData() {
             if (user?.uid) {

@@ -109,12 +109,16 @@ export default function VendorSetupPage() {
 
   // Local Storage save progress
   useEffect(() => {
-    const saved = localStorage.getItem("vendorSetupProgress");
-    if (saved && !isVendorLoading) {
-      try {
-        const parsed = JSON.parse(saved);
-        setFormData((prev) => ({ ...prev, ...parsed }));
-      } catch (e) {}
+    try {
+      if (typeof window !== "undefined") {
+        const saved = window.localStorage.getItem("vendorSetupProgress");
+        if (saved && !isVendorLoading) {
+          const parsed = JSON.parse(saved);
+          setFormData((prev) => ({ ...prev, ...parsed }));
+        }
+      }
+    } catch (e) {
+      console.warn("localStorage access denied in VendorSetup load", e);
     }
   }, [isVendorLoading]);
 
@@ -234,7 +238,13 @@ export default function VendorSetupPage() {
       });
 
       // Clear local storage on success
-      localStorage.removeItem("vendorSetupProgress");
+      try {
+        if (typeof window !== "undefined") {
+          window.localStorage.removeItem("vendorSetupProgress");
+        }
+      } catch (e) {
+        console.warn("localStorage access denied in VendorSetup cleanup", e);
+      }
 
       // Redirect to dashboard (which will now have a configured shop)
       router.push("/vendor/dashboard");

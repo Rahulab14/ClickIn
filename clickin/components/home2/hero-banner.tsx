@@ -1,10 +1,11 @@
 "use client";
 
 import { Button } from "@/components/ui/Button";
-import { ArrowRight, Menu, QrCode, Wallet, Sparkles } from "lucide-react";
+import { ArrowRight, Menu, QrCode, Wallet, Sparkles, MapPin } from "lucide-react";
 import { useState, useEffect } from "react";
 import { cn } from "@/lib/utils";
 import { motion, AnimatePresence } from "framer-motion";
+import Link from "next/link";
 
 const SLIDES = [
   {
@@ -222,6 +223,25 @@ export function HeroBanner() {
             />
           ))}
         </div>
+
+        {/* Floating Map Button - Fixed above Bottom Nav */}
+        <Link
+          href="/map"
+          className="fixed bottom-28 right-6 md:right-10 z-[60] group"
+          aria-label="Open Map"
+        >
+          <div className="relative">
+            <div className="absolute inset-0 bg-primary/20 rounded-full blur-md scale-150 group-hover:scale-[2] transition-transform duration-500 animate-pulse" />
+            <div className="relative h-14 w-14 bg-white/40 hover:bg-white/60 backdrop-blur-2xl rounded-full flex items-center justify-center shadow-[0_8px_20px_rgba(0,0,0,0.1)] border border-white/50 ring-1 ring-white/20 transform group-hover:scale-110 group-hover:-translate-y-1 transition-all duration-300 active:scale-95">
+              <MapPin className="h-6 w-6 text-primary stroke-[2.5]" />
+            </div>
+            
+            {/* Hover Tooltip */}
+            <div className="absolute bottom-full mb-3 right-0 bg-gray-900 text-white text-[9px] font-black uppercase tracking-widest px-3 py-1.5 rounded-lg opacity-0 group-hover:opacity-100 transition-all transform translate-y-2 group-hover:translate-y-0 pointer-events-none whitespace-nowrap shadow-2xl">
+              Explore Nearby
+            </div>
+          </div>
+        </Link>
       </div>
     </div>
   );

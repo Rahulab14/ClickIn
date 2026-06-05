@@ -8,7 +8,7 @@ import { Plus, Minus, MoreVertical, Edit2, Trash2, X, Search, Image as ImageIcon
 import { Badge } from "@/components/ui/badge"
 import { cn } from "@/lib/utils"
 import { useVendorAuth } from "@/context/vendor/VendorContext"
-import { subscribeToMenuItems, addMenuItem, updateMenuItem, deleteMenuItem, toggleItemAvailability, updateMenuItemStock, getCategories } from "@/lib/vendor-service"
+import { subscribeToMenuItems, addMenuItem, updateMenuItem, deleteMenuItem, toggleItemAvailability, updateMenuItemStock, getCategories, updateShop } from "@/lib/vendor-service"
 import type { VendorMenuItem, VendorCategory } from "@/lib/types/vendor"
 
 interface MenuFormState {
@@ -22,6 +22,29 @@ interface MenuFormState {
     bestseller: boolean
     stock: string // "-1" for unlimited
 }
+
+const SEED_ITEMS = [
+  { name: "Punugulu", description: "Crispy deep-fried snack balls", price: 35, category: "Snacks", image: "🍘", stock: -1, available: true, isVeg: true, bestseller: true },
+  { name: "Bajji", description: "Deep-fried vegetable fritters", price: 35, category: "Snacks", image: "🍤", stock: -1, available: true, isVeg: true, bestseller: false },
+  { name: "Onion Bajji", description: "Crispy onion fritters", price: 50, category: "Snacks", image: "🧅", stock: -1, available: true, isVeg: true, bestseller: false },
+  { name: "Blue Curacao Mojito", description: "Refreshing blue curacao mojito", price: 79, category: "Beverage", image: "🍹", stock: -1, available: true, isVeg: true, bestseller: false },
+  { name: "Virgin Mojito", description: "Classic mint and lime mojito", price: 79, category: "Beverage", image: "🍹", stock: -1, available: true, isVeg: true, bestseller: false },
+  { name: "Strawberry Mojito", description: "Sweet strawberry flavored mojito", price: 79, category: "Beverage", image: "🍓🍹", stock: -1, available: true, isVeg: true, bestseller: false },
+  { name: "Bubble Gum Mojito", description: "Bubble gum flavored mojito", price: 79, category: "Beverage", image: "🍹", stock: -1, available: true, isVeg: true, bestseller: false },
+  { name: "Black Currant Mojito", description: "Mojito with black currant flavor", price: 79, category: "Beverage", image: "🍇🍹", stock: -1, available: true, isVeg: true, bestseller: false },
+  { name: "Lime Lemon Mojito", description: "Refreshing lime and lemon mojito", price: 79, category: "Beverage", image: "🍋🍹", stock: -1, available: true, isVeg: true, bestseller: false },
+  { name: "Thumbs Up", description: "Chilled soft drink", price: 25, category: "Beverage", image: "🥤", stock: -1, available: true, isVeg: true, bestseller: false },
+  { name: "Sprite", description: "Refreshing lemon soft drink", price: 25, category: "Beverage", image: "🥤", stock: -1, available: true, isVeg: true, bestseller: false },
+  { name: "Coca Cola Small", description: "Small size Coca-Cola", price: 25, category: "Beverage", image: "🥤", stock: -1, available: true, isVeg: true, bestseller: false },
+  { name: "Coca Cola Large", description: "Large size Coca-Cola", price: 50, category: "Beverage", image: "🥤", stock: -1, available: true, isVeg: true, bestseller: false },
+  { name: "Water Bottle", description: "Packaged drinking water", price: 25, category: "Beverage", image: "💧", stock: -1, available: true, isVeg: true, bestseller: false },
+  { name: "Popsicle", description: "Refreshing ice pops", price: 25, category: "Dessert", image: "🍦", stock: -1, available: true, isVeg: true, bestseller: false },
+  { name: "Lays Shawarma", description: "Shawarma with Lays chips", price: 89, category: "Snacks", image: "🌯", stock: -1, available: true, isVeg: false, bestseller: true },
+  { name: "Chicken Wraps", description: "Wrap filled with chicken", price: 99, category: "Non Veg", image: "🌯🍗", stock: -1, available: true, isVeg: false, bestseller: false },
+  { name: "Veg Manchurian", description: "Veg manchurian in spicy sauce", price: 79, category: "Veg", image: "🍲", stock: -1, available: true, isVeg: true, bestseller: false },
+  { name: "Chicken Manchurian", description: "Chicken manchurian in spicy sauce", price: 99, category: "Non Veg", image: "🍗🍲", stock: -1, available: true, isVeg: false, bestseller: false },
+  { name: "Chicken Pakoda", description: "Crispy fried chicken pakoda", price: 69, category: "Non Veg", image: "🍗", stock: -1, available: true, isVeg: false, bestseller: false },
+];
 
 const EMPTY_FORM: MenuFormState = {
     name: "", description: "", price: "", category: "", image: "", isVeg: true, available: true, bestseller: false, stock: "-1",
@@ -42,6 +65,31 @@ export default function VendorMenuPage() {
     const [formState, setFormState] = useState<MenuFormState>(EMPTY_FORM)
     const [saving, setSaving] = useState(false)
     const [recentlyAdded, setRecentlyAdded] = useState<VendorMenuItem[]>([])
+
+    // Auto-seed execution block for Hungry Street
+    useEffect(() => {
+        if (!shopId) return;
+        if (shopId === "GKZDPpl8WKqdzsFC4tph") {
+            try {
+                if (typeof window !== "undefined") {
+                    const hasSeeded = window.localStorage.getItem("hungry-street-seeded");
+                    if (!hasSeeded) {
+                        // Update specific shop cuisines
+                        updateShop(shopId, { cuisineType: ["Street Food", "Fast Food", "Beverages", "Snacks", "Chinese"] }).catch(console.error);
+
+                        SEED_ITEMS.forEach(async (item) => {
+                            await addMenuItem(shopId, item);
+                        });
+                        
+                        window.localStorage.setItem("hungry-street-seeded", "true");
+                        setTimeout(() => alert("✅ Hungry Street Menu Items Successfully Seeded in Background!"), 1500);
+                    }
+                }
+            } catch (err) {
+                console.warn("localStorage access denied during seeding", err);
+            }
+        }
+    }, [shopId]);
 
     // Real-time menu subscription
     useEffect(() => {

@@ -21,12 +21,14 @@ export function CartProvider({ children }: { children: React.ReactNode }) {
     // Load from localStorage on mount
     useEffect(() => {
         try {
-            const savedCart = localStorage.getItem("cart-storage")
-            if (savedCart) {
-                setItems(JSON.parse(savedCart))
+            if (typeof window !== "undefined") {
+                const savedCart = window.localStorage.getItem("cart-storage")
+                if (savedCart) {
+                    setItems(JSON.parse(savedCart))
+                }
             }
         } catch (error) {
-            console.error("Failed to load cart from storage", error)
+            console.warn("localStorage access denied in CartProvider load", error)
         } finally {
             setIsLoaded(true)
         }
@@ -35,7 +37,13 @@ export function CartProvider({ children }: { children: React.ReactNode }) {
     // Save to localStorage on change
     useEffect(() => {
         if (isLoaded) {
-            localStorage.setItem("cart-storage", JSON.stringify(items))
+            try {
+                if (typeof window !== "undefined") {
+                    window.localStorage.setItem("cart-storage", JSON.stringify(items))
+                }
+            } catch (error) {
+                console.warn("localStorage access denied in CartProvider save", error)
+            }
         }
     }, [items, isLoaded])
 

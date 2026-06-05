@@ -50,6 +50,8 @@ export default function VendorSettingsPage() {
     name: "",
     address: "",
     location: "",
+    latitude: "" as string | number,
+    longitude: "" as string | number,
     phone: "",
     cuisineType: "" as string,
   });
@@ -88,6 +90,8 @@ export default function VendorSettingsPage() {
         name: shop.name || "",
         address: shop.address || "",
         location: shop.location || "",
+        latitude: shop.latitude || "",
+        longitude: shop.longitude || "",
         phone: shop.phone || "",
         cuisineType: shop.cuisineType?.join(", ") || "",
       });
@@ -105,6 +109,8 @@ export default function VendorSettingsPage() {
         name: editedShop.name,
         address: editedShop.address,
         location: editedShop.location,
+        latitude: editedShop.latitude ? parseFloat(editedShop.latitude.toString()) : undefined,
+        longitude: editedShop.longitude ? parseFloat(editedShop.longitude.toString()) : undefined,
         phone: editedShop.phone,
         cuisineType: editedShop.cuisineType
           .split(",")
@@ -511,6 +517,57 @@ export default function VendorSettingsPage() {
                         }}
                         onBlur={saveShopDetails}
                       />
+                      <div className="grid grid-cols-1 md:grid-cols-2 gap-6 items-end">
+                        <FloatingInput
+                          label="Latitude (GPS)"
+                          type="number"
+                          value={editedShop.latitude}
+                          onChange={(e: React.ChangeEvent<HTMLInputElement>) => {
+                            setEditedShop({ ...editedShop, latitude: e.target.value });
+                            markChanged();
+                          }}
+                          onBlur={saveShopDetails}
+                          placeholder="e.g. 12.923"
+                        />
+                        <div className="flex gap-2">
+                          <div className="flex-1">
+                            <FloatingInput
+                              label="Longitude (GPS)"
+                              type="number"
+                              value={editedShop.longitude}
+                              onChange={(e: React.ChangeEvent<HTMLInputElement>) => {
+                                setEditedShop({ ...editedShop, longitude: e.target.value });
+                                markChanged();
+                              }}
+                              onBlur={saveShopDetails}
+                              placeholder="e.g. 80.123"
+                            />
+                          </div>
+                          <Button
+                            type="button"
+                            onClick={() => {
+                              if (navigator.geolocation) {
+                                navigator.geolocation.getCurrentPosition(
+                                  (pos) => {
+                                    setEditedShop(prev => ({
+                                      ...prev,
+                                      latitude: pos.coords.latitude.toFixed(6),
+                                      longitude: pos.coords.longitude.toFixed(6)
+                                    }));
+                                    markChanged();
+                                  },
+                                  (err) => alert("Could not get location. Please allow location access.")
+                                );
+                              } else {
+                                alert("Geolocation is not supported by your browser");
+                              }
+                            }}
+                            className="h-14 px-4 bg-blue-50 text-blue-600 hover:bg-blue-100 border-none font-bold"
+                          >
+                            Auto Detect GPS
+                          </Button>
+                        </div>
+                      </div>
                       <div className="space-y-4">
                         <FloatingInput
                           label="Cuisines Offered"

@@ -1,5 +1,6 @@
 import { Home2Header } from "@/components/home2/header";
 import { HeroBanner } from "@/components/home2/hero-banner";
+import { SmartDiscovery } from "@/components/home2/smart-discovery";
 import { CategoryGrid } from "@/components/home2/category-grid";
 import { ShopListing } from "@/components/home2/shop-listing";
 import { Home2BottomNav } from "@/components/home2/bottom-nav";
@@ -19,13 +20,6 @@ export const metadata: Metadata = {
   },
 };
 
-
-
-
-
-
-
-
 export default async function Home2Page() {
   const shops = await getAllShops();
 
@@ -36,6 +30,7 @@ export default async function Home2Page() {
         <h1 className="sr-only">Clickin - Smart Canteen Ordering Platform</h1>
         <HeroBanner />
         <CategoryGrid />
+        <SmartDiscovery />
         <ShopListing shops={shops} />
         
       </main>

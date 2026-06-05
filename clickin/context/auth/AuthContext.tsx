@@ -109,10 +109,14 @@ export const AuthProvider = ({ children }: { children: React.ReactNode }) => {
                     }
 
                     // Redirect after successful login
-                    const redirectPath = localStorage.getItem("redirectAfterLogin");
-                    if (redirectPath) {
-                        localStorage.removeItem("redirectAfterLogin");
-                        window.location.assign(redirectPath);
+                    try {
+                        const redirectPath = typeof window !== "undefined" ? window.localStorage.getItem("redirectAfterLogin") : null;
+                        if (redirectPath) {
+                            window.localStorage.removeItem("redirectAfterLogin");
+                            window.location.assign(redirectPath);
+                        }
+                    } catch (err) {
+                        console.warn("localStorage access denied in AuthProvider redirect", err);
                     }
                 } catch (err) {
                     console.warn("Could not sync redirect user to Firestore", err);

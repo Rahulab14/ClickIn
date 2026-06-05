@@ -1,4 +1,4 @@
-import type { Metadata } from "next";
+import type { Metadata, Viewport } from "next";
 import { Geist, Geist_Mono } from "next/font/google";
 import "./globals.css";
 
@@ -15,9 +15,12 @@ const geistMono = Geist_Mono({
 import { Providers } from "./providers";
 import { RoleGuard } from "./RoleGuard";
 
+export const viewport: Viewport = {
+  colorScheme: "light",
+};
+
 export const metadata: Metadata = {
   metadataBase: new URL("https://clickin.co.in"),
-  colorScheme: "light",
   other: {
     "darkreader-lock": "true",
   },
