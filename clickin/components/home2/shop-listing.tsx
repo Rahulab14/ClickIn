@@ -66,6 +66,7 @@ export function ShopListing({ shops: initialShops = [] }: ShopListingProps) {
                         rating: item.rating || 0,
                         tags: item.tags || item.cuisineType || ["Food"],
                         isOnline: item.isOnline !== undefined ? item.isOnline : true, // Default to true for mock data
+                        distanceMeters: item.distanceMeters ?? null,
                     };
 
                     const liked = isShopLiked(shop.id);

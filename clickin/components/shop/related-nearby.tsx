@@ -59,7 +59,7 @@ export function RelatedNearby({ currentShopId }: RelatedNearbyProps) {
                     >
                         <div className="relative h-32 rounded-xl overflow-hidden mb-3 bg-gray-50">
                             <img
-                                src={shop.image || shop.logo || "https://images.unsplash.com/photo-1517248135467-4c7edcad34c4?w=800"}
+                                src={shop.logo || "https://images.unsplash.com/photo-1517248135467-4c7edcad34c4?w=800"}
                                 alt={shop.name}
                                 className={cn(
                                     "w-full h-full object-cover transition-transform duration-500 group-hover:scale-105",
