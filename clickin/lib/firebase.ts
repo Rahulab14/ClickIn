@@ -1,7 +1,7 @@
 import { initializeApp, getApps, getApp } from "firebase/app";
 import { getAnalytics, isSupported, type Analytics } from "firebase/analytics";
 import { getAuth } from "firebase/auth";
-import { getFirestore, initializeFirestore } from "firebase/firestore";
+import { getFirestore, initializeFirestore, type Firestore } from "firebase/firestore";
 
 const firebaseConfig = {
     apiKey: process.env.NEXT_PUBLIC_FIREBASE_API_KEY,
@@ -23,7 +23,7 @@ if (!firebaseConfig.apiKey) {
 const auth = getAuth(app);
 
 // Initialize Firestore with long polling to prevent GRPC/Turbopack connection errors in Next.js
-let db;
+let db: Firestore;
 try {
     db = initializeFirestore(app, {
         experimentalForceLongPolling: true,
