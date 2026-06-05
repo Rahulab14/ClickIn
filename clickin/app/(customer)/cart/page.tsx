@@ -269,7 +269,7 @@ function SwipeableCartItem({ item, onRemove, onCheckout }: { item: any, onRemove
 
             {/* Foreground Card */}
             <motion.div
-                drag="x"
+               drag="x"
                 dragConstraints={{ left: 0, right: 0 }}
                 dragElastic={0.8}
                 onDragEnd={handleDragEnd}

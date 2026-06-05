@@ -341,16 +341,57 @@ export async function reduceMenuItemStock(shopId: string, items: { menuItemId: s
     }
 }
 
-// Real-time listener for ALL menu items across ALL shops (Collection Group)
+// Real-time listener for ALL menu items across ALL shops (Robust Mapping Strategy)
 export function subscribeToGlobalMenuItems(callback: (items: (VendorMenuItem & { shopName?: string })[]) => void): Unsubscribe {
-    const q = query(collectionGroup(db, "menu"), limit(500));
-    
-    return onSnapshot(q, async (snap) => {
-        const items = snap.docs.map(d => ({ id: d.id, ...d.data() } as VendorMenuItem));
-        callback(items);
-    }, (error) => {
-        console.error("Firestore subscribeToGlobalMenuItems error:", error);
+    const shopListeners = new Map<string, Unsubscribe>();
+    const allItemsCache = new Map<string, VendorMenuItem[]>();
+
+    const emitUpdates = () => {
+        const flatItems: VendorMenuItem[] = [];
+        for (const items of allItemsCache.values()) {
+            flatItems.push(...items);
+        }
+        callback(flatItems);
+    };
+
+    // 1. Subscribe to all active shops first
+    const unsubShops = subscribeToAllShops((shops) => {
+        const currentShopIds = new Set(shops.map(s => s.id));
+
+        // 2. Start listening to any newly appeared shops
+        shops.forEach(shop => {
+            if (!shopListeners.has(shop.id)) {
+                const unsubMenu = subscribeToMenuItems(shop.id, (items) => {
+                    // Force inject shopId defensively
+                    const cleanItems = items.map(item => ({ ...item, shopId: shop.id }));
+                    allItemsCache.set(shop.id, cleanItems);
+                    emitUpdates();
+                });
+                shopListeners.set(shop.id, unsubMenu);
+            }
+        });
+
+        // 3. Cleanup listeners for deleted/closed shops
+        for (const [shopId, unsub] of shopListeners.entries()) {
+            if (!currentShopIds.has(shopId)) {
+                unsub();
+                shopListeners.delete(shopId);
+                allItemsCache.delete(shopId);
+            }
+        }
+        
+        emitUpdates();
     });
+
+    // 4. Master cleanup function
+    return () => {
+        unsubShops();
+        for (const unsub of shopListeners.values()) {
+            unsub();
+        }
+        shopListeners.clear();
+        allItemsCache.clear();
+    };
 }
 
 // ---- CATEGORIES ----

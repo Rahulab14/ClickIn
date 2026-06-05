@@ -9,6 +9,7 @@ import { useFavorites } from "@/context/customer/FavoritesContext"
 import { motion } from "framer-motion"
 import { VendorShop, VendorMenuItem } from "@/lib/types/vendor"
 import { subscribeToShop, subscribeToMenuItems } from "@/lib/vendor-service"
+import { RelatedNearby } from "@/components/shop/related-nearby"
 
 interface ShopMenuClientProps {
     shop: any; // Using any for hybrid compatibility
@@ -65,6 +66,34 @@ export function ShopMenuClient({ shop: initialShop, menu: initialMenu }: ShopMen
             return () => window.removeEventListener("popstate", handleHardwareBack)
         }
     }, [router])
+
+    // Track Recently Viewed Shops
+    useEffect(() => {
+        if (!shopId) return;
+        try {
+            const history = JSON.parse(localStorage.getItem('clickin_recent_searches') || '[]');
+            // Filter out if this shop is already in the list
+            const filtered = history.filter((i: any) => i.id !== shopId && i.shopId !== shopId);
+            
+            // Add the current shop to the front of the list
+            filtered.unshift({
+                id: shopId,
+                name: shop.name || "Shop",
+                shopId: shopId,
+                shopName: shop.category || "Shop", // We can use category as subtext
+                price: "",
+                image: shop.image || shop.logo || "🏪",
+                category: shop.category || "",
+                timestamp: Date.now()
+            });
+
+            // Keep top 10 recent searches
+            localStorage.setItem('clickin_recent_searches', JSON.stringify(filtered.slice(0, 10)));
+            window.dispatchEvent(new Event('recentSearchesUpdated'));
+        } catch (e) {
+            console.error("Failed to track recent shop:", e);
+        }
+    }, [shopId, shop]);
 
     // Normalize shop fields for UI
     const shopUI = {
@@ -416,6 +445,9 @@ export function ShopMenuClient({ shop: initialShop, menu: initialMenu }: ShopMen
                             ))
                         )}
                     </div>
+                    
+                    {/* Inject Related Nearby Component */}
+                    <RelatedNearby currentShopId={shopId} />
                 </div>
             </div>
 

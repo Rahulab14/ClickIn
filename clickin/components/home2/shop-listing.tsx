@@ -7,6 +7,7 @@ import { useState, useEffect } from "react"
 import { subscribeToAllShops } from "@/lib/vendor-service"
 import { useFavorites } from "@/context/customer/FavoritesContext"
 import { VendorShop } from "@/lib/types/vendor"
+import { useUserLocation, getDistance, formatDistance } from "@/lib/location-utils"
 
 interface ShopListingProps {
     shops?: VendorShop[]
@@ -16,6 +17,8 @@ export function ShopListing({ shops: initialShops = [] }: ShopListingProps) {
     const { isShopLiked, toggleShopLike } = useFavorites();
     const [shops, setShops] = useState<VendorShop[]>(initialShops);
 
+    const { userLoc } = useUserLocation();
+
     // Subscribe to real-time updates
     useEffect(() => {
         const unsubscribe = subscribeToAllShops((updatedShops) => {
@@ -24,7 +27,24 @@ export function ShopListing({ shops: initialShops = [] }: ShopListingProps) {
         return () => unsubscribe();
     }, []);
 
-    const displayShops = shops;
+    // Enhance shops with distance and sort nearest first
+    const displayShops = [...shops].map(shop => {
+        if (!userLoc || !shop.latitude || !shop.longitude) {
+            return { ...shop, distanceMeters: null };
+        }
+        const dist = getDistance(userLoc[0], userLoc[1], shop.latitude as number, shop.longitude as number);
+        return { ...shop, distanceMeters: dist };
+    }).sort((a, b) => {
+        // If both have distance, sort by closest
+        if (a.distanceMeters !== null && b.distanceMeters !== null) {
+            return a.distanceMeters - b.distanceMeters;
+        }
+        // If only one has distance, prioritize it
+        if (a.distanceMeters !== null) return -1;
+        if (b.distanceMeters !== null) return 1;
+        // Default sort (e.g. online first)
+        return (b.isOnline ? 1 : 0) - (a.isOnline ? 1 : 0);
+    });
 
     return (
         <div className="py-4 px-4 md:px-0">
@@ -94,9 +114,16 @@ export function ShopListing({ shops: initialShops = [] }: ShopListingProps) {
                                         </div>
                                     )}
 
-                                    <div className="absolute bottom-3 left-3 right-3 text-white z-20">
-                                        <div className="flex items-center gap-3 text-[10px] font-medium opacity-90">
-                                            {/* Clock/delivery time removed */}
+                                    <div className="absolute bottom-3 left-3 right-3 z-20 flex justify-between items-end">
+                                        <div className="flex flex-col gap-1.5">
+                                            {shop.distanceMeters !== null && (
+                                                <div className="bg-black/60 backdrop-blur-md px-2.5 py-1 rounded-lg flex items-center gap-1.5 w-fit shadow-lg border border-white/10">
+                                                    <MapPin className="w-3 h-3 text-emerald-400" />
+                                                    <span className="text-white text-[10px] font-black tracking-wide">
+                                                        {formatDistance(shop.distanceMeters)} away
+                                                    </span>
+                                                </div>
+                                            )}
                                         </div>
                                     </div>
                                 </div>
@@ -107,8 +134,14 @@ export function ShopListing({ shops: initialShops = [] }: ShopListingProps) {
                                         <h4 className="text-lg font-bold text-gray-900 leading-tight group-hover:text-primary transition-colors line-clamp-1">{shop.name}</h4>
                                     </div>
                                     <div className="flex items-center gap-1 text-gray-500 text-xs font-medium mb-3">
-                                        <MapPin className="h-3 w-3" />
+                                        <MapPin className="h-3.5 w-3.5 text-gray-400" />
                                         <span className="truncate max-w-[150px]">{shop.location}</span>
+                                        {shop.distanceMeters !== null && (
+                                            <>
+                                                <span className="mx-1">•</span>
+                                                <span className="text-emerald-600 font-bold">{formatDistance(shop.distanceMeters)}</span>
+                                            </>
+                                        )}
                                     </div>
 
                                     {/* Tags */}

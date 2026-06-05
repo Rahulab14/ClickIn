@@ -13,6 +13,11 @@ service cloud.firestore {
       allow read, write: if isAdmin();
     }
 
+    // Allow collectionGroup("menu") queries for global real-time search
+    match /{path=**}/menu/{itemId} {
+      allow read: if true;
+    }
+
     // Users Collection
     match /users/{uid} {
       // Users can read/write their own profile, Admins can read/write everything

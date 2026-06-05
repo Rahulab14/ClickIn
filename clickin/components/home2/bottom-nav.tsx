@@ -1,6 +1,6 @@
 "use client";
 
-import { Home, ScanLine, FileText, Settings, Search } from "lucide-react";
+import { Home, ScanLine, FileText, Settings, Search, MapPin } from "lucide-react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { cn } from "@/lib/utils";
@@ -64,7 +64,7 @@ export function Home2BottomNav() {
           {/* Left Group */}
           <div className="flex-1 flex justify-around">
             <Link
-              href="/home"
+              href="/"
               className={cn(
                 "p-3 rounded-full transition-all duration-300 hover:bg-white/40 active:scale-95 border border-transparent hover:border-white/50 shadow-sm hover:shadow-md",
                 isActive("/home")
@@ -83,7 +83,7 @@ export function Home2BottomNav() {
               href="/shop"
               className={cn(
                 "p-3 rounded-full transition-all duration-300 hover:bg-white/40 active:scale-95 border border-transparent hover:border-white/50 shadow-sm hover:shadow-md",
-                isActive("/shop")
+                isActive("/shop") || pathname === "/shop"
                   ? "text-[#16A34A] bg-white/60 shadow-inner"
                   : "bg-white/20",
               )}

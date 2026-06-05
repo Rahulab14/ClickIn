@@ -778,7 +778,7 @@ function CheckoutPageContent() {
               </button>
 
               {/* PhonePe */}
-              {/* <button
+              <button
                 onClick={() => handlePaymentWithMethod("UPI_PHONEPE")}
                 disabled={isProcessing}
                 className="relative px-5 py-4 rounded-2xl border border-gray-100 dark:border-gray-800 bg-white dark:bg-gray-900 flex items-center justify-between transition-all duration-200 hover:shadow-sm disabled:opacity-50 disabled:cursor-not-allowed"
@@ -807,7 +807,7 @@ function CheckoutPageContent() {
                     <div className="w-2.5 h-2.5 bg-white dark:bg-gray-900 rounded-full" />
                   )}
                 </div>
-              </button> */}
+              </button>
 
               {/* Paytm */}
               {/* <button
